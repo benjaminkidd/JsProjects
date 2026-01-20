@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Public Data Explorer – Earthquakes</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <h1>Recent Earthquakes</h1>
+  <p>Data source: USGS Earthquake API</p>
+
+  <div class="controls">
+    <label>
+      Minimum Magnitude:
+      <input type="number" id="minMag" value="3" step="0.5" />
+    </label>
+    <button id="filterBtn">Apply Filter</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Location</th>
+        <th>Magnitude</th>
+        <th>Time</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody">
+      <!-- Rows inserted here -->
+    </tbody>
+  </table>
+
+  <!-- Load JS at the end so DOM is ready -->
+  <script src="js/main.js"></script>
+</body>
+</html>
