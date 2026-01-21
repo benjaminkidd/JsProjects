@@ -4,42 +4,48 @@ let allEarthquakes = [];
 fetch("https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=50")
   .then(response => response.json())
   .then(data => {
-    console.log("Raw JSON data:", data);
     allEarthquakes = data.features;
     renderTable(allEarthquakes);
   })
-  .catch(error => {
-    console.error("Error fetching data:", error);
-  });
+  .catch(error => console.error("Error:", error));
 
-// Render earthquake data into table
+// Render table
 function renderTable(earthquakes) {
   const tableBody = document.getElementById("tableBody");
   tableBody.innerHTML = "";
 
   earthquakes.forEach(eq => {
     const row = document.createElement("tr");
-
     row.innerHTML = `
       <td>${eq.properties.place}</td>
       <td>${eq.properties.mag}</td>
       <td>${new Date(eq.properties.time).toLocaleString()}</td>
     `;
-
     tableBody.appendChild(row);
   });
 }
 
-// Apply magnitude filter
+// Apply filters
 function applyFilter() {
-  const minMag = parseFloat(document.getElementById("minMag").value);
+  const minMag = parseFloat(document.getElementById("minMag").value) || 0;
+  const location = document.getElementById("locationSelect").value;
 
-  const filtered = allEarthquakes.filter(eq =>
-    eq.properties.mag >= minMag
-  );
+  let filtered = allEarthquakes.filter(eq => {
+    // Filter by magnitude
+    if (!eq.properties.mag || eq.properties.mag < minMag) return false;
+    
+    // Filter by location
+    if (location !== "all") {
+      const place = eq.properties.place || "";
+      if (!place.includes(location)) return false;
+    }
+    
+    return true;
+  });
 
   renderTable(filtered);
 }
 
-// Wire up button click AFTER DOM is loaded
-document.getElementById("filterBtn").addEventListener("click", applyFilter);
+// Wire up events
+document.getElementById("minMag").addEventListener("input", applyFilter);
+document.getElementById("locationSelect").addEventListener("change", applyFilter);
